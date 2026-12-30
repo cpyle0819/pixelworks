@@ -87,7 +87,9 @@ class Recipes(unittest.TestCase):
     def test_fixes(self):
         for fix, before, after in [
             ('swap = { "#ff0000" = "#0000ff", "#0000ff" = "#ff0000" }', ["rb."], ["br."]),
-            ('swap = { "#ff0000" = "#0000ff" }, within = [0, 0, 1, 1]', ["rr"], ["br"]),
+            ('swap = { "#ff0000" = "#0000ff" }, within = [[0, 0, 1, 1]]', ["rr"], ["br"]),
+            ('swap = { "#ff0000" = "#0000ff" }, except = [[0, 0, 1, 1]]', ["rr"], ["rb"]),
+            ("merge_specks = 1, except = [[1, 1, 2, 2]]", ["rrr", "rbr", "rrr"], ["rrr", "rbr", "rrr"]),
             ("drop_islands = 1", ["rr..r", "rr..."], ["rr...", "rr..."]),
             ("fill_holes = 1", ["rrr", "r.r", "rrr", ".r."], ["rrr", "rrr", "rrr", ".r."]),
             ("merge_specks = 1", ["rrr", "rbr", "rrr"], ["rrr", "rrr", "rrr"]),

@@ -259,11 +259,23 @@ def specks(pixels):
     ]
 
 
+def part_of(pixels, options):
+    """The part of the picture a fix may change: inside the boxes of `within`,
+    when there are any, and outside those of `except`."""
+
+    def boxed(name):
+        marked = np.zeros(pixels.shape[:2], bool)
+        for left, top, right, bottom in options.get(name, []):
+            marked[top:bottom, left:right] = True
+        return marked
+
+    inside = boxed("within") if "within" in options else np.ones(pixels.shape[:2], bool)
+    return inside & ~boxed("except")
+
+
 def swap(pixels, pairs, options):
     """Changes colours for others, all at once, so two can trade places."""
-    out, part = pixels.copy(), np.zeros(pixels.shape[:2], bool)
-    left, top, right, bottom = options.get("within", [0, 0, pixels.shape[1], pixels.shape[0]])
-    part[top:bottom, left:right] = True
+    out, part = pixels.copy(), part_of(pixels, options)
     for old, new in zip(hexes(list(pairs), "swap"), hexes(list(pairs.values()), "swap")):
         found = part & (pixels == (*old, 255)).all(axis=2)
         if not found.any():
@@ -296,9 +308,11 @@ def merge_specks(pixels, limit, options):
     """Gives patches of one colour of up to `limit` pixels the colour that
     surrounds them most. Colours in `keep` are left, such as an eye's."""
     keep = hexes(options["keep"], "keep") if "keep" in options else []
-    out = pixels.copy()
+    out, part = pixels.copy(), part_of(pixels, options)
     for group in specks(pixels):
-        if len(group) <= limit and tuple(pixels[group[0]][:3].tolist()) not in keep:
+        if len(group) > limit or not all(part[place] for place in group):
+            continue
+        if tuple(pixels[group[0]][:3].tolist()) not in keep:
             colour_ = around(pixels, group)
             if colour_:
                 for place in group:
@@ -341,6 +355,13 @@ def a_box(value):
     return whole(value, 4) and 0 <= value[0] < value[2] and 0 <= value[1] < value[3]
 
 
+def some_boxes(value):
+    return isinstance(value, list) and bool(value) and all(map(a_box, value))
+
+
+PART = {"within": some_boxes, "except": some_boxes}
+
+
 def a_count(value):
     return whole([value], 1) and value >= 1
 
@@ -351,10 +372,10 @@ def a_switch(value):
 
 # Each fix, whether its value is right, and its settings with the same.
 FIXES = {
-    "swap": (swap, lambda v: isinstance(v, dict) and bool(v), {"within": a_box}),
+    "swap": (swap, lambda v: isinstance(v, dict) and bool(v), PART),
     "drop_islands": (drop_islands, a_count, {}),
     "fill_holes": (fill_holes, a_count, {}),
-    "merge_specks": (merge_specks, a_count, {"keep": lambda v: isinstance(v, list)}),
+    "merge_specks": (merge_specks, a_count, {"keep": lambda v: isinstance(v, list), **PART}),
     "reduce": (reduce, a_count, {}),
     "outline": (outline, lambda v: isinstance(v, str), {"grow": a_switch, "corners": a_switch}),
     "erase": (erase, a_box, {}),

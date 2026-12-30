@@ -79,13 +79,19 @@ Fixes change the finished pixels, in the order listed. They work before `scale`.
 
 | Fix | What it does |
 |---|---|
-| `{ swap = { "#old" = "#new" }, within = [0, 0, 20, 20] }` | Changes colours, all at once, in the whole picture or in a box |
-| `{ merge_specks = 1, keep = ["#ffffff"] }` | Gives patches of one colour, up to this many pixels, the colour around them. `keep` protects colours such as an eye's |
+| `{ swap = { "#old" = "#new" } }` | Changes colours, all at once |
+| `{ merge_specks = 1, keep = ["#ffffff"] }` | Gives patches of one colour, up to this many pixels, the colour around them. `keep` leaves patches of these colours alone |
 | `{ drop_islands = 3 }` | Clears loose bits of up to this many pixels |
 | `{ fill_holes = 2 }` | Fills enclosed clear patches of up to this many pixels |
 | `{ reduce = 12 }` | Keeps this many of the commonest colours and gives the rest the nearest |
 | `{ outline = "#100d20", corners = false, grow = true }` | Draws a one-pixel line round the outside. The picture grows by a pixel on each side, unless `grow` is false |
 | `{ erase = [0, 0, 4, 4] }` | Clears a box |
+
+`swap` and `merge_specks` also take `within` and `except`, each a list of boxes, to say which part of the picture they may change. Skin and cloth often share colours, so a coat needs `within` round the coat. An eye is often one pixel, so `merge_specks` on a person needs `except` round the face.
+
+```toml
+fixes = [{ merge_specks = 1, except = [[20, 4, 36, 22]] }]
+```
 
 ## Tests
 
