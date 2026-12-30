@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pixelworks"
+version = "1.0.0"
+description = "Turns generated images into pixel art from a recipe file, the same way every time"
+requires-python = ">=3.11"
+# Exact, because another version may sharpen or round differently.
+dependencies = ["Pillow==13.0.0", "numpy==2.6.0"]
+
+[project.scripts]
+pixelworks = "pixelworks:main"
+
+[tool.setuptools]
+py-modules = ["pixelworks"]
