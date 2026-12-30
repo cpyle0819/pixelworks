@@ -1,0 +1,21 @@
+pixelworks = 1
+source = "engine-source.png"
+palette = ["#100d20", "#2f3a63", "#b84a28", "#e6b48c", "#ffc257", "#6b536e", "#3d572c", "#a0818e"]
+steps = [
+  { key = "green", margin = 40 },
+  { trim = [2, 0, 2, 0] },
+  { sharpen = 115 },
+  { colour = 1.22 },
+  { brightness = 1.1 },
+  { contrast = 1.1 },
+]
+
+[[picture]]
+out = "steps-average.png"
+width = 48
+
+[[picture]]
+out = "steps-commonest.png"
+width = 48
+sampling = "commonest"
+fixes = [{ drop_islands = 3 }, { fill_holes = 2 }, { merge_specks = 1 }, { outline = "#100d20" }]

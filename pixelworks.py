@@ -19,8 +19,9 @@ from PIL import Image, ImageEnhance, ImageFilter
 # The recipe format. It goes up when the same recipe would give other pixels.
 FORMAT = 1
 
-SHARED = {"source", "palette", "only", "without", "sampling", "steps", "fixes"}
-PICTURE = SHARED | {"out", "crop", "size", "width", "height", "scale"}
+SIZES = ("size", "width", "height", "scale")
+SHARED = {"source", "crop", "palette", "only", "without", "sampling", "steps", "fixes", *SIZES}
+PICTURE = SHARED | {"out"}
 
 
 class RecipeError(Exception):
@@ -406,7 +407,7 @@ def colours_of(picture, folder):
 
 def sizing(picture):
     """A function giving the output size for an image as its steps leave it."""
-    given = [name for name in ("size", "width", "height", "scale") if name in picture]
+    given = [name for name in SIZES if name in picture]
     if not given:
         return lambda image: image.size
     if len(given) > 1:
@@ -513,7 +514,9 @@ def pictures(path):
             unknown = own.keys() - PICTURE
             if unknown:
                 raise RecipeError(f"unknown setting {min(unknown)}")
-            picture = shared | own
+            # A picture's own size replaces the shared one, however it is given.
+            sized = any(name in own for name in SIZES)
+            picture = {k: v for k, v in shared.items() if not (sized and k in SIZES)} | own
             for needed in ("out", "source"):
                 if not isinstance(picture.get(needed), str):
                     raise RecipeError(f"it has no {needed}")
